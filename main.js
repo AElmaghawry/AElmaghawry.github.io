@@ -12,6 +12,20 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || !hasIO) {
   const seen = once('in', '0px 0px -8% 0px');
   document.querySelectorAll('.reveal, .wipe').forEach((el) => seen.observe(el));
 
+  // Hero figures count up once; screen readers get the final value from a hidden copy.
+  document.querySelectorAll('.stats strong').forEach((el, i) => {
+    const end = Number(el.textContent);
+    el.setAttribute('aria-hidden', 'true');
+    el.insertAdjacentHTML('afterend', `<span class="sr">${end} </span>`);
+    const t0 = performance.now() + 250 + i * 90;
+    const tick = (now) => {
+      const k = Math.min(Math.max((now - t0) / 1100, 0), 1);
+      el.textContent = Math.round(end * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+
   const doors = once('open', '0px 0px -18% 0px');
   document.querySelectorAll('main > section:not(.hero), footer').forEach((el) => {
     el.classList.add('shift');
