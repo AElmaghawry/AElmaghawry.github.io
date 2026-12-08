@@ -38,8 +38,7 @@ main:focus { outline: none; }
 
 .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding-inline: var(--margin); background: var(--ground); }
 .mark { display: inline-flex; align-items: center; gap: 10px; font: 800 24px/1 var(--display); text-transform: uppercase; text-decoration: none; }
-.mark svg { width: 30px; height: 30px; }
-.hex { fill: var(--red); } .chev { fill: var(--ground); }
+.mark img { width: 34px; height: 32px; }
 .bar nav { display: flex; gap: clamp(14px, 2vw, 30px); }
 .bar nav a { padding: 8px 0; font-size: 15px; font-weight: 600; text-decoration: none; }
 .bar nav a:hover { text-decoration: underline; }
@@ -96,6 +95,8 @@ dt { color: var(--red-text); font-weight: 600; }
 dd { margin: 0; }
 .links { margin-top: 15px; font-weight: 600; }
 .links a::after { content: " ↗"; color: var(--red-text); }
+.press-line { margin-top: 15px; font-weight: 600; }
+.press-line span { display: block; margin-bottom: 4px; color: var(--red-text); }
 main p { max-width: 68ch; }
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 5vw, 80px); row-gap: 72px; margin-top: clamp(70px, 8vw, 120px); }
 .duo .state { margin: 7px 0 12px; }
@@ -133,10 +134,28 @@ dl > .mine dd { color: var(--ink); font-weight: 600; }
 
 .experience { padding-block: clamp(110px, 12vw, 180px) clamp(70px, 9vw, 140px); }
 .experience h2 { margin-bottom: clamp(30px, 4vw, 58px); }
-.job { display: grid; grid-template-columns: minmax(160px, .34fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 60px); padding-block: 19px; }
+.job { position: relative; display: grid; grid-template-columns: minmax(160px, .34fr) 28px minmax(0, 1fr); gap: clamp(14px, 2.4vw, 36px); padding-block: 19px; }
+/* Career rail: each job draws its own segment; --f (0–1) is the red fill, set on scroll by main.js. */
+.node { position: relative; align-self: stretch; }
+.node::before, .node::after { content: ""; position: absolute; top: -19px; bottom: -19px; left: 13px; width: 2px; background: var(--steel-2); }
+.node::after { background: var(--red); transform: scaleY(var(--f, 1)); transform-origin: top; }
+.job:last-child .node::before, .job:last-child .node::after { bottom: auto; height: 34px; }
+.node i { position: absolute; z-index: 1; top: 4px; left: 5px; width: 18px; height: 20px; background: var(--red); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.rail .node i { background: var(--steel-2); transform: scale(.6); transition: transform .3s var(--ease), background-color .3s var(--ease); }
+.rail .job.lit .node i { background: var(--red); transform: none; }
+.rail .job.now.lit .node i { animation: ping .9s var(--ease) .1s 1; }
+@keyframes ping { 40% { transform: scale(1.35); } 100% { transform: none; } }
+.rail .job .node ~ div, .rail .job .when { opacity: 0; transform: translateX(-24px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.rail .job .when { transition-delay: 80ms; }
+.rail .job.lit .node ~ div, .rail .job.lit .when { opacity: 1; transform: none; }
 .when { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 .org { color: var(--red-text); margin: 5px 0 7px; font-weight: 600; }
 .job > div > p:last-child { max-width: 48em; }
+.job .when, .job .org, .job > div > p { font-size: clamp(19px, 1.6vw, 24px); }
+/* Employer logo: one-colour tile floated beside the title and employer line. */
+.logo { float: left; display: grid; place-items: center; width: 64px; height: 64px; margin: 2px 18px 6px 0; border-radius: 10px; background: var(--steel-2); }
+.logo img { width: 40px; height: 40px; object-fit: contain; filter: brightness(0) invert(1); opacity: .82; }
+.job > div > p:last-child { clear: left; }
 
 
 .connect { padding-block: clamp(90px, 10vw, 150px) 30px; }
@@ -147,7 +166,7 @@ dl > .mine dd { color: var(--ink); font-weight: 600; }
 .events h3 { font-size: clamp(26px, 2.4vw, 36px); }
 .events ul { margin: 14px 0 0; padding: 0; list-style: none; }
 .events li { padding: 10px 0 10px 14px; border-left: 3px solid var(--red); margin-top: 6px; background: var(--steel); font-weight: 600; }
-.connect h2 { font-size: clamp(92px, 20vw, 340px); line-height: .78; }
+.connect h2 { font-size: clamp(92px, 18vw, 320px); line-height: .78; }
 .connect-line { margin-top: 26px; font-size: clamp(18px, 1.6vw, 24px); max-width: 60ch; }
 .connect-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .connect-links a { min-width: 150px; padding: 13px 22px; color: #fff; background: var(--red); font-weight: 600; text-align: center; text-decoration: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform .16s, background .16s; }
@@ -249,7 +268,15 @@ main h2::after, .connect h2::after { content: ""; display: block; width: 88px; h
   dl > div { grid-template-columns: 1fr; gap: 1px; }
   .armor-photo img { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
   .feature.flip { clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); }
-  .job { grid-template-columns: 1fr; gap: 3px; }
+  .job { grid-template-columns: 24px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; }
+  .job .when { grid-column: 2; grid-row: 1; }
+  .job .node { grid-column: 1; grid-row: 1 / span 2; }
+  .job .node ~ div { grid-column: 2; grid-row: 2; }
+  .node::before, .node::after { left: 11px; }
+  .node i { left: 3px; top: 2px; }
+  .logo { width: 48px; height: 48px; margin-right: 12px; }
+  .logo img { width: 30px; height: 30px; }
+  .job .org { clear: left; }
   .connect-links a { flex: 1; min-width: 130px; }
 }
 @media (prefers-reduced-motion: reduce) {

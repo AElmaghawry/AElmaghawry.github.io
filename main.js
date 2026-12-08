@@ -1,4 +1,5 @@
 const hasIO = 'IntersectionObserver' in window;
+let rail = () => {};
 
 // Without motion nothing is hidden, so there is nothing to reveal.
 if (hasIO && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -8,6 +9,19 @@ if (hasIO && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }), { rootMargin: margin });
 
   const seen = once('in', '0px 0px -8% 0px');
+
+  // Career rail: fill each job's segment as it passes 62% of the viewport; show a job once its top is on screen.
+  // shortcut: reads 5 rects per frame, fine at this size; cache offsets if the list grows past ~20 jobs.
+  const jobs = [...document.querySelectorAll('.career .job')];
+  document.documentElement.classList.add('rail'); // CSS hides jobs only once this script runs, so a stale cached script can't leave them hidden
+  rail = () => jobs.forEach((job) => {
+    const r = job.getBoundingClientRect();
+    const f = Math.min(Math.max((innerHeight * 0.62 - r.top) / r.height, 0), 1);
+    job.style.setProperty('--f', f.toFixed(3));
+    if (r.top < innerHeight * 0.92) job.classList.add('lit');
+  });
+  rail();
+  addEventListener('resize', rail);
   document.querySelectorAll('.rise, .stagger > *, .wipe, main h2, .connect h2').forEach((el) => seen.observe(el));
 
   // Hero figures count up once; screen readers get the final value from a hidden copy.
@@ -31,6 +45,7 @@ const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
 let queued = false;
 const mark = () => {
   queued = false;
+  rail();
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
   let i = atEnd ? targets.length - 1 : -1;
   if (!atEnd) targets.forEach((t, n) => { if (t.getBoundingClientRect().top <= innerHeight * 0.45) i = n; });
