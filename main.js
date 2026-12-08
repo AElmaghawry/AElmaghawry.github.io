@@ -1,16 +1,14 @@
 const hasIO = 'IntersectionObserver' in window;
-const reveals = document.querySelectorAll('.reveal');
 
-if (matchMedia('(prefers-reduced-motion: reduce)').matches || !hasIO) {
-  reveals.forEach((el) => el.classList.add('in'));
-} else {
+// Without motion nothing is hidden, so there is nothing to reveal.
+if (hasIO && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('motion');
   const once = (cls, margin) => new IntersectionObserver((entries, io) => entries.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add(cls); io.unobserve(e.target); }
   }), { rootMargin: margin });
 
   const seen = once('in', '0px 0px -8% 0px');
-  document.querySelectorAll('.reveal, .wipe').forEach((el) => seen.observe(el));
+  document.querySelectorAll('.rise, .stagger > *, .wipe, main h2, .connect h2').forEach((el) => seen.observe(el));
 
   // Hero figures count up once; screen readers get the final value from a hidden copy.
   document.querySelectorAll('.stats strong').forEach((el, i) => {
@@ -24,12 +22,6 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || !hasIO) {
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-  });
-
-  const doors = once('open', '0px 0px -18% 0px');
-  document.querySelectorAll('main > section:not(.hero), footer').forEach((el) => {
-    el.classList.add('shift');
-    doors.observe(el);
   });
 }
 
